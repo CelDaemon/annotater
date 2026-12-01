@@ -1,0 +1,21 @@
+name: diff.yml
+on:
+  pull_request:
+    types:
+      - labeled
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    if: github.event.label.name == 'unpick'
+    steps:
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: actions/checkout@v7
+      - uses: gradle/actions/wrapper-validation@v6
+      - run: ./gradlew decompileVineflower --output=output-a
+      - run: git checkout ${{ github.event.pull_request.base.sha  }}
+      - run: ./gradlew decompileVineflower --output=output-b
+      - run: git diff --no-index output-a output-b > changes.diff
