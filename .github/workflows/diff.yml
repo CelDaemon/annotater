@@ -1,15 +1,13 @@
 name: diff.yml
 on:
-  workflow_dispatch:
-
-#  pull_request:
-#    types:
-#      - labeled
+  pull_request:
+    types:
+      - labeled
 
 jobs:
   diff:
     runs-on: ubuntu-latest
-    #if: github.event.label.name == 'unpick'
+    if: github.event.label.name == 'unpick'
     steps:
       - uses: actions/setup-java@v6
         with:
