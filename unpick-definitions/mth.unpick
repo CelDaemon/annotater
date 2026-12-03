@@ -9,7 +9,6 @@ group float
 
    -net.minecraft.util.Mth.PI
    -net.minecraft.util.Mth.HALF_PI
-   -net.minecraft.util.Mth.TWO_PI
 
    # Unit circle multiples
    3 * net.minecraft.util.Mth.HALF_PI
