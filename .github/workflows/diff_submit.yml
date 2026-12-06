@@ -16,6 +16,10 @@ jobs:
   submit:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: changes.diff
+          run-id: '${{ github.event.workflow_run.id }}'
       - run: |
           QUERY='[.[] | select(.user.id == 41898282 and (.body | contains("<!-- GENERATED DIFF -->"))) | .id][0]' 
           COMMENT="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" --jq "$QUERY")"
@@ -25,7 +29,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         id: get-comment
       - run: |
-          CONTENT="$(echo "HOPEFULLY EDITED A COMMENT!")"
+          CONTENT="$(
+            echo "<details>" &&
+            echo "<summary>Diff</summary>" &&
+            echo &&
+            echo "```diff" &&
+            cat changes.diff &&
+            echo &&
+            echo "```" &&
+            echo &&
+            echo "</details>"
+          )"
           PREAMBLE="<!-- GENERATED DIFF -->"
           printf '%s\n%s' "$PREAMBLE" "$CONTENT" > body.txt
         id: generate-body
