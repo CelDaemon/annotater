@@ -17,9 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          ME="$(gh api user --jq '.id')"
-          QUERY='.[] | select(.user.id == $me and (.body | contains("<!-- GENERATED DIFF -->"))) | .id' 
-          COMMENT="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" | jq -re --arg me "$ME" "$QUERY")"
+          QUERY='[.[] | select(.user.id == 41898282 and (.body | contains("<!-- GENERATED DIFF -->"))) | .id][0]' 
+          COMMENT="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" --jq "$QUERY")"
           echo "comment=$COMMENT" >> "$GITHUB_OUTPUT"
         env:
           ISSUE: ${{ github.event.workflow_run.pull_requests[0].number }}
