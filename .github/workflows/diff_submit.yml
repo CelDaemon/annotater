@@ -19,6 +19,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: changes.diff
+          name: changes.diff
           run-id: '${{ github.event.workflow_run.id }}'
       - run: |
           QUERY='[.[] | select(.user.id == 41898282 and (.body | contains("<!-- GENERATED DIFF -->"))) | .id][0]' 
