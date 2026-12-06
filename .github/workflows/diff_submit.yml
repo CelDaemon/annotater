@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          path: changes.diff
+          path: changes/
           name: changes
           run-id: '${{ github.event.workflow_run.id }}'
           github-token: ${{ github.token }}
@@ -37,7 +37,7 @@ jobs:
             echo "<summary>Diff</summary>" &&
             echo &&
             echo "```diff" &&
-            cat changes.diff &&
+            cat changes/changes.diff &&
             echo &&
             echo "```" &&
             echo &&
