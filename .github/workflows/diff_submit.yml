@@ -23,6 +23,7 @@ jobs:
           name: changes
           run-id: '${{ github.event.workflow_run.id }}'
           github-token: ${{ github.token }}
+      - run: ls -l changes
       - run: |
           QUERY='[.[] | select(.user.id == 41898282 and (.body | contains("<!-- GENERATED DIFF -->"))) | .id][0]' 
           COMMENT="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" --jq "$QUERY")"
