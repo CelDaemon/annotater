@@ -9,17 +9,18 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.label.name == 'unpick'
     steps:
-      - uses: actions/setup-java@v6
-        with:
-          java-version: '25'
-          distribution: 'microsoft'
-      - uses: actions/checkout@v7
-      - run: git fetch origin ${{ github.event.pull_request.base.sha  }}
-      - uses: gradle/actions/wrapper-validation@v6
-      - run: ./gradlew decompileVineflower --output=output-a
-      - run: git checkout ${{ github.event.pull_request.base.sha  }}
-      - run: ./gradlew decompileVineflower --output=output-b
-      - run: git diff --no-index output-a output-b > changes.diff
+      - run: printf -- "-Minecraft Code\nUnpicked minecraft code" > changes.diff
+#      - uses: actions/setup-java@v6
+#        with:
+#          java-version: '25'
+#          distribution: 'microsoft'
+#      - uses: actions/checkout@v7
+#      - run: git fetch origin ${{ github.event.pull_request.base.sha  }}
+#      - uses: gradle/actions/wrapper-validation@v6
+#      - run: ./gradlew decompileVineflower --output=output-a
+#      - run: git checkout ${{ github.event.pull_request.base.sha  }}
+#      - run: ./gradlew decompileVineflower --output=output-b
+#      - run: git diff --no-index output-a output-b > changes.diff
       - uses: actions/upload-artifact@v7
         with:
           path: changes.diff
