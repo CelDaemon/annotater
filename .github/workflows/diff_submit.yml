@@ -1,0 +1,17 @@
+name: Submit Diff
+
+# TRIGGERED FROM UNTRUSTED WORKFLOW
+
+on:
+  workflow_run:
+    workflows:
+      - Generate Diff
+    types:
+      - completed
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "$CONTEXT"
+        env:
+          CONTEXT: ${{ toJSON(github) }}

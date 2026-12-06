@@ -1,4 +1,4 @@
-name: diff.yml
+name: Generate Diff
 on:
   pull_request:
     types:
@@ -14,8 +14,7 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+      - run: git fetch origin ${{ github.event.pull_request.base.sha  }}
       - uses: gradle/actions/wrapper-validation@v6
       - run: ./gradlew decompileVineflower --output=output-a
       - run: git checkout ${{ github.event.pull_request.base.sha  }}
