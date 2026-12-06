@@ -9,6 +9,9 @@ on:
     types:
       - completed
 
+permissions:
+  pull-requests: write
+
 jobs:
   submit:
     runs-on: ubuntu-latest
