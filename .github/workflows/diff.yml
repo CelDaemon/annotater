@@ -17,7 +17,7 @@ jobs:
 #      - uses: actions/checkout@v7
 #      - run: git fetch origin ${{ github.event.pull_request.base.sha  }}
 #      - uses: gradle/actions/wrapper-validation@v6
-#      - run: ./gradlew decompileVineflower --output=output-a
+#      - run: ./gradlew dec- uses: gradle/actions/wrapper-validation@v6ompileVineflower --output=output-a
 #      - run: git checkout ${{ github.event.pull_request.base.sha  }}
 #      - run: ./gradlew decompileVineflower --output=output-b
 #      - run: git diff --no-index output-a output-b > changes.diff
@@ -25,5 +25,4 @@ jobs:
         with:
           name: changes
           path: changes.diff
-          archive: false
           if-no-files-found: error
