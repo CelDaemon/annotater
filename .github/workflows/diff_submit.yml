@@ -12,6 +12,26 @@ jobs:
   submit:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "$CONTEXT"
+      - run: |
+          QUERY='.comments[] | select( .viewerDidAuthor and (.body | contains("<!-- GENERATED DIFF -->")) ) | .id'
+          COMMENT="$(gh issue show "$ISSUE" --json comments --jq "$QUERY")"
+          echo "comment=$COMMENT" >> "$GITHUB_OUTPUT"
         env:
-          CONTEXT: ${{ toJSON(github) }}
+          ISSUE: ${{ github.event.workflow_run.pull_requests[0].number }}
+        id: get-comment
+      - run: |
+          CONTENT="$(echo "TEST!")"
+          PREAMBLE="<!-- GENERATED DIFF -->"
+          BODY="$(printf '%s\n%s' "$PREAMBLE" "$CONTENT")"
+          echo "body=$BODY" >> "$GITHUB_OUTPUT"
+        id: generate-body
+      - if: steps.get-comment.outputs.comment != null
+        run: gh api "repos/{owner}/{repo}/issues/comments/$COMMENT" -X PATCH -f body="$BODY"
+        env:
+          COMMENT: ${{ steps.get-comment.outputs.comment }}
+          BODY: ${{ steps.generate-body.outputs.body }}
+      - if: steps.get-comment.outputs.comment == null
+        run: gh issue comment "$ISSUE" -b "$BODY"
+        env:
+          ISSUE: ${{ github.event.workflow_run.pull_requests[0].number }}
+          BODY: ${{ steps.generate-body.outputs.body }}
