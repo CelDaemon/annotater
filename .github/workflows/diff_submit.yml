@@ -11,6 +11,7 @@ on:
 
 permissions:
   pull-requests: write
+  actions: read
 
 jobs:
   submit:
@@ -19,8 +20,9 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: changes.diff
-          name: changes.diff
+          name: changes
           run-id: '${{ github.event.workflow_run.id }}'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: |
           QUERY='[.[] | select(.user.id == 41898282 and (.body | contains("<!-- GENERATED DIFF -->"))) | .id][0]' 
           COMMENT="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" --jq "$QUERY")"

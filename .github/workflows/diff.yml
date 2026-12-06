@@ -23,6 +23,7 @@ jobs:
 #      - run: git diff --no-index output-a output-b > changes.diff
       - uses: actions/upload-artifact@v7
         with:
+          name: changes
           path: changes.diff
           archive: false
           if-no-files-found: error
