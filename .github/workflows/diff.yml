@@ -19,6 +19,8 @@ jobs:
           distribution: 'microsoft'
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
       - name: Fetch base
         run: git fetch origin ${{ github.event.pull_request.base.sha  }}
       - name: Setup Gradle
