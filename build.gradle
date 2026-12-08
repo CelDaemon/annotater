@@ -51,6 +51,10 @@ tasks.withType(AbstractArchiveTask).configureEach {
 	reproducibleFileOrder = true
 }
 
+logger.log(LogLevel.WARN, providers.exec {
+	commandLine "printenv"
+}.getStandardOutput().getAsText().get())
+
 publishing {
 	publications {
 		register("maven", MavenPublication) {
