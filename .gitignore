@@ -5,6 +5,7 @@
 !/.github
 !/filament
 !/gradle
+!/output*
 !/mappings
 !/unpick-definitions
 
