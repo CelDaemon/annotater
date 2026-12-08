@@ -1,11 +1,12 @@
 name: Generate Diff
 on:
-  pull_request:
+  pull_request_target:
     types:
       - labeled
 
 jobs:
   diff:
+    permissions: {}
     runs-on: ubuntu-latest
     if: github.event.label.name == 'unpick'
     steps:
@@ -16,6 +17,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: git fetch origin ${{ github.event.pull_request.base.sha  }}
       - uses: gradle/actions/wrapper-validation@v6
+      - run: ./gradlew
       - run: mkdir output-b && echo "B" > output-b/test.txt
 #      - run: ./gradlew decompileVineflower --output=output-b
       - run: git checkout ${{ github.event.pull_request.base.sha  }}
