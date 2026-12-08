@@ -62,11 +62,19 @@ jobs:
           ISSUE: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         id: get-comment
+      - name: Upload gist
+        run: |
+          GIST="$(gh gist create --public changes/changes.diff)"
+          echo "gist=$GIST" >> "$GITHUB_OUTPUT"
+        id: upload-gist
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Generate comment body
         run: |
-          CONTENT="$(
+          DIFF="$(cat changes/changes.diff)"
+          DIFF_SECTION="$(
             echo '<details>' &&
-            echo '<summary>Diff</summary>' &&
+            echo '<summary>Applied unpick diff</summary>' &&
             echo &&
             echo '```diff' &&
             cat changes/changes.diff &&
@@ -75,9 +83,16 @@ jobs:
             echo &&
             echo '</details>'
           )"
+          CONTENT="$(
+            echo "$DIFF_SECTION" &&
+            echo
+            echo "Gist available at: $GIST"
+          )"
           PREAMBLE='<!-- GENERATED DIFF -->'
           printf '%s\n%s' "$PREAMBLE" "$CONTENT" > body.txt
         id: generate-body
+        env:
+          GIST: ${{ steps.upload-gist.outputs.gist }}
       - name: Update old diff comment
         if: steps.get-comment.outputs.comment != null
         run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT" -X PATCH -F body=@body.txt
