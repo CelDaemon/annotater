@@ -1,46 +1,57 @@
-name: Generate Diff
+name: Generate diff
 on:
   pull_request_target:
     types:
       - labeled
 
+permissions: {}
+
 jobs:
   diff:
-    permissions: {}
+    name: Generate diff
     runs-on: ubuntu-latest
     if: github.event.label.name == 'unpick'
     steps:
-      - uses: actions/setup-java@v6
+      - name: Setup Java
+        uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - uses: actions/checkout@v7
-      - run: git fetch origin ${{ github.event.pull_request.base.sha  }}
-      - uses: gradle/actions/wrapper-validation@v6
-      - run: ./gradlew
-      - run: mkdir output-b && echo "B" > output-b/test.txt
-#      - run: ./gradlew decompileVineflower --output=output-b
-      - run: git checkout ${{ github.event.pull_request.base.sha  }}
-      - run: mkdir output-a && echo "A" > output-a/test.txt
-#      - run: ./gradlew decompileVineflower --output=output-a
-      - run: mkdir changes && git diff --no-index output-a output-b > changes/changes.diff || true
-      - uses: actions/upload-artifact@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Fetch base
+        run: git fetch origin ${{ github.event.pull_request.base.sha  }}
+      - name: Setup Gradle
+        uses: gradle/actions/wrapper-validation@v6
+      - name: Decompile with new unpicks
+        run: ./gradlew decompileVineflower --output=output-b
+      - name: Checkout old unpicks
+        run: git checkout ${{ github.event.pull_request.base.sha  }}
+      - name: Decompile with old unpicks
+        run: ./gradlew decompileVineflower --output=output-a
+      - name: Generate diff
+        run: mkdir changes && git diff --no-index output-a output-b > changes/changes.diff || true
+      - name: Upload diff
+        uses: actions/upload-artifact@v7
         with:
           name: changes
           path: changes/
           if-no-files-found: error
-  submit:
+
+  submit: # RUNS WITH PULL REQUESTS PERMISSIONS, DO NOT RUN UNTRUSTED CODE
+    name: Submit diff
     needs: diff
     permissions:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v8
+      - name: Download diff
+        uses: actions/download-artifact@v8
         with:
           path: changes/
           name: changes
-      - run: ls -l changes
-      - run: |
+      - name: Find old diff comment
+        run: |
           QUERY='[.[] | select(.user.id == 41898282 and (.body | contains("<!-- GENERATED DIFF -->"))) | .id][0]' 
           COMMENT="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" --jq "$QUERY")"
           echo "comment=$COMMENT" >> "$GITHUB_OUTPUT"
@@ -48,7 +59,8 @@ jobs:
           ISSUE: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         id: get-comment
-      - run: |
+      - name: Generate comment body
+        run: |
           CONTENT="$(
             echo '<details>' &&
             echo '<summary>Diff</summary>' &&
@@ -63,12 +75,14 @@ jobs:
           PREAMBLE='<!-- GENERATED DIFF -->'
           printf '%s\n%s' "$PREAMBLE" "$CONTENT" > body.txt
         id: generate-body
-      - if: steps.get-comment.outputs.comment != null
+      - name: Update old diff comment
+        if: steps.get-comment.outputs.comment != null
         run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT" -X PATCH -F body=@body.txt
         env:
           COMMENT: ${{ steps.get-comment.outputs.comment }}
           GH_TOKEN: ${{ github.token }}
-      - if: steps.get-comment.outputs.comment == null
+      - name: Submit new diff comment
+        if: steps.get-comment.outputs.comment == null
         run: gh issue comment -R "$GITHUB_REPOSITORY" "$ISSUE" -F body.txt
         env:
           ISSUE: ${{ github.event.pull_request.number }}
