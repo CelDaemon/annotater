@@ -7,7 +7,7 @@ on:
 permissions: {}
 
 jobs:
-  diff:
+  diff: ## RUNS UNTRUSTED CODE, DO NOT USE ANY SECRETS
     name: Generate diff
     runs-on: ubuntu-latest
     if: github.event.label.name == 'unpick'
@@ -72,17 +72,23 @@ jobs:
       - name: Generate comment body
         run: |
           DIFF="$(cat changes/changes.diff)"
-          DIFF_SECTION="$(
-            echo '<details>' &&
-            echo '<summary>Applied unpick diff</summary>' &&
-            echo &&
-            echo '```diff' &&
-            cat changes/changes.diff &&
-            echo &&
-            echo '```' &&
-            echo &&
-            echo '</details>'
-          )"
+          SIZE="$(wc -c changes/changes.diff)"
+          if [ "$SIZE" -lt 4096 ]
+          then
+            DIFF_SECTION="$(
+              echo '<details>' &&
+              echo '<summary>Applied unpick diff</summary>' &&
+              echo &&
+              echo '```diff' &&
+              cat changes/changes.diff &&
+              echo &&
+              echo '```' &&
+              echo &&
+              echo '</details>'
+            )"
+          else
+            DIFF_SECTION="$(echo "Diff too large, inline diff unavailable")"
+          fi
           CONTENT="$(
             echo "$DIFF_SECTION" &&
             echo
