@@ -73,7 +73,7 @@ jobs:
         run: |
           DIFF="$(cat changes/changes.diff)"
           SIZE="$(wc -c changes/changes.diff | cut -d' ' -f1)"
-          if [ "$SIZE" -lt 4096 ]
+          if [ "$SIZE" -lt 40960 ]
           then
             DIFF_SECTION="$(
               echo '<details>' &&
