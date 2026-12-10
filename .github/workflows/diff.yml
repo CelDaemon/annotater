@@ -64,14 +64,14 @@ jobs:
         id: get-comment
       - name: Upload gist
         run: |
-          GIST="$(gh gist create changes/changes.diff)"
+          GIST="$(gh gist create changes/changes.diff)/raw/changes.diff"
           echo "gist=$GIST" >> "$GITHUB_OUTPUT"
         id: upload-gist
         env:
           GH_TOKEN: ${{ secrets.GIST_TOKEN }}
       - name: Generate comment body
         run: |
-          DIFF="$(cat changes/changes.diff)"
+          GIST_WEB="$(jq -rn --arg gist "$GIST" '"https://diffs.dev/?patch_url=" + ($gist | @uri)')"
           SIZE="$(wc -c changes/changes.diff | cut -d' ' -f1)"
           if [ "$SIZE" -lt 40960 ]
           then
@@ -92,7 +92,7 @@ jobs:
           CONTENT="$(
             echo "$DIFF_SECTION" &&
             echo
-            echo "Gist available at: $GIST"
+            echo "Gist available at: $GIST_WEB"
           )"
           PREAMBLE='<!-- GENERATED DIFF -->'
           printf '%s\n%s' "$PREAMBLE" "$CONTENT" > body.txt
