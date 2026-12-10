@@ -64,11 +64,13 @@ jobs:
         id: get-comment
       - name: Upload gist
         run: |
-          GIST="$(gh gist create changes/changes.diff | sed 's/^https:\/\/gist.github.com/https:\/\/gist.githubusercontent.com/')/raw/changes.diff"
+          GIST="$(gh gist create -f "unpick-changes-$HASH.diff" -d "Unpick diff for $PR_WEB commit $HASH" changes/changes.diff | sed 's/^https:\/\/gist.github.com/https:\/\/gist.githubusercontent.com/')/raw/changes.diff"
           echo "gist=$GIST" >> "$GITHUB_OUTPUT"
         id: upload-gist
         env:
           GH_TOKEN: ${{ secrets.GIST_TOKEN }}
+          HASH: ${{ github.event.pull_request.head.sha }}
+          PR_WEB: ${{ github.event.pull_request.html_url }}
       - name: Generate comment body
         run: |
           GIST_WEB="$(jq -rn --arg gist "$GIST" '"https://diffs.dev/?patch_url=" + ($gist | @uri)')"
