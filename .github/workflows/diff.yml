@@ -64,7 +64,7 @@ jobs:
         id: get-comment
       - name: Upload gist
         run: |
-          GIST="$(gh gist create changes/changes.diff)/raw/changes.diff"
+          GIST="$(gh gist create changes/changes.diff | sed 's/^https:\/\/gist.github.com/https:\/\/gist.githubusercontent.com/')/raw/changes.diff"
           echo "gist=$GIST" >> "$GITHUB_OUTPUT"
         id: upload-gist
         env:
