@@ -92,7 +92,7 @@ jobs:
           CONTENT="$(
             echo "$DIFF_SECTION" &&
             echo
-            echo "Gist available at: $GIST_WEB"
+            echo "Gist available [at diffs.dev]($GIST_WEB)"
           )"
           PREAMBLE='<!-- GENERATED DIFF -->'
           printf '%s\n%s' "$PREAMBLE" "$CONTENT" > body.txt
