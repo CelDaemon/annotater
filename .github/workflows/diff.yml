@@ -10,7 +10,7 @@ jobs:
   diff: ## RUNS UNTRUSTED CODE, DO NOT USE ANY SECRETS
     name: Generate diff
     runs-on: ubuntu-latest
-    if: github.event.label.name == 'unpick'
+    if: github.event.label.name == 'needs diff'
     steps:
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -113,6 +113,11 @@ jobs:
       - name: Submit new diff comment
         if: steps.get-comment.outputs.comment == null
         run: gh issue comment -R "$GITHUB_REPOSITORY" "$ISSUE" -F body.txt
+        env:
+          ISSUE: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Remove label
+        run: gh issue edit -R "$GITHUB_REPOSITORY" "$ISSUE" --remove-label 'needs diff'
         env:
           ISSUE: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
